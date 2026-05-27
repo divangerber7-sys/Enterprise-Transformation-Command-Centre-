@@ -1,0 +1,574 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap');
+
+  .tx { font-family: 'Space Grotesk', sans-serif; background: var(--color-background-primary); color: var(--color-text-primary); }
+
+  .tx-header {
+    background: #1a1035; color: #ddd8f8;
+    padding: 16px 20px 14px;
+    border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0;
+    display: flex; align-items: flex-start; justify-content: space-between;
+  }
+  .tx-org { font-size: 10px; letter-spacing: 0.2em; color: #7f77dd; font-family: 'Space Mono', monospace; margin-bottom: 3px; }
+  .tx-title { font-size: 15px; font-weight: 600; color: #ede8ff; }
+  .tx-sub { font-size: 10px; color: #7f77dd; font-family: 'Space Mono', monospace; margin-top: 2px; }
+  .tx-pills { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .tx-pill { font-size: 10px; font-family: 'Space Mono', monospace; padding: 3px 9px; border-radius: 3px; }
+  .tp-purple { background: rgba(127,119,221,0.2); color: #afa9ec; }
+  .tp-green  { background: rgba(29,158,117,0.2);  color: #5dcaa5; }
+  .tp-amber  { background: rgba(186,117,23,0.2);  color: #ef9f27; }
+  .tp-red    { background: rgba(226,75,74,0.2);   color: #f09595; }
+
+  .tx-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+
+  .tx-kpi-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .tx-kpi {
+    background: var(--color-background-secondary);
+    border-radius: var(--border-radius-md);
+    padding: 10px 12px 9px;
+    display: flex; flex-direction: column; gap: 3px;
+  }
+  .tx-kpi-label { font-size: 10px; color: var(--color-text-secondary); font-family: 'Space Mono', monospace; text-transform: uppercase; letter-spacing: 0.08em; }
+  .tx-kpi-val { font-size: 22px; font-weight: 600; line-height: 1.1; }
+  .tx-kpi-sub { font-size: 10px; font-family: 'Space Mono', monospace; }
+  .v-purple { color: #534ab7; } .v-green { color: #1d9e75; } .v-amber { color: #ba7517; }
+  .v-red { color: #a32d2d; } .v-blue { color: #185fa5; } .v-teal { color: #0f6e56; }
+  .d-up { color: #1d9e75; } .d-down { color: #a32d2d; } .d-warn { color: #ba7517; }
+
+  .tx-two { display: grid; grid-template-columns: 1.6fr 1fr; gap: 12px; }
+  .tx-three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+  .tx-panel {
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    padding: 13px 14px;
+    display: flex; flex-direction: column; gap: 9px;
+  }
+  .tx-panel-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2px; }
+  .tx-panel-title { font-size: 11px; font-weight: 500; color: var(--color-text-secondary); font-family: 'Space Mono', monospace; text-transform: uppercase; letter-spacing: 0.1em; }
+
+  .prog-row { display: flex; flex-direction: column; gap: 4px; padding: 8px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .prog-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .prog-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .prog-name { font-size: 12px; font-weight: 500; color: var(--color-text-primary); flex: 1; }
+  .prog-meta { display: flex; align-items: center; gap: 8px; }
+  .prog-pct { font-size: 12px; font-family: 'Space Mono', monospace; font-weight: 700; min-width: 32px; text-align: right; }
+  .prog-status-badge { font-size: 9px; font-family: 'Space Mono', monospace; padding: 2px 6px; border-radius: 3px; }
+  .sb-on-track   { background: #EAF3DE; color: #3B6D11; }
+  .sb-at-risk    { background: #FAEEDA; color: #854F0B; }
+  .sb-critical   { background: #FCEBEB; color: #A32D2D; }
+  .sb-complete   { background: #E1F5EE; color: #0F6E56; }
+  .sb-planning   { background: #EEEDFE; color: #534AB7; }
+  .prog-bar-wrap { height: 5px; background: var(--color-border-tertiary); border-radius: 3px; overflow: hidden; }
+  .prog-bar { height: 100%; border-radius: 3px; }
+  .prog-detail { display: flex; gap: 12px; flex-wrap: wrap; }
+  .prog-detail-item { font-size: 10px; font-family: 'Space Mono', monospace; color: var(--color-text-secondary); }
+  .prog-detail-item span { color: var(--color-text-primary); font-weight: 500; }
+
+  .milestone-row { display: flex; gap: 8px; align-items: flex-start; padding: 6px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .milestone-row:last-child { border-bottom: none; }
+  .ms-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 4px; flex-shrink: 0; }
+  .ms-done   { background: #1D9E75; }
+  .ms-due    { background: #BA7517; }
+  .ms-late   { background: #E24B4A; }
+  .ms-future { background: #AFA9EC; }
+  .ms-body { flex: 1; min-width: 0; }
+  .ms-label { font-size: 11px; font-weight: 500; color: var(--color-text-primary); line-height: 1.3; }
+  .ms-meta { font-size: 10px; font-family: 'Space Mono', monospace; color: var(--color-text-secondary); margin-top: 1px; }
+
+  .dep-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .dep-row:last-child { border-bottom: none; }
+  .dep-from { font-size: 10px; font-family: 'Space Mono', monospace; color: var(--color-text-secondary); min-width: 80px; }
+  .dep-arrow { font-size: 14px; color: var(--color-text-secondary); }
+  .dep-to { font-size: 11px; color: var(--color-text-primary); flex: 1; }
+  .dep-impact { font-size: 9px; font-family: 'Space Mono', monospace; padding: 2px 6px; border-radius: 3px; white-space: nowrap; }
+  .di-high   { background: #FAEEDA; color: #854F0B; }
+  .di-critical { background: #FCEBEB; color: #A32D2D; }
+  .di-low    { background: #EAF3DE; color: #3B6D11; }
+
+  .benefit-row { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .benefit-row:last-child { border-bottom: none; }
+  .ben-label { font-size: 11px; color: var(--color-text-primary); flex: 1; }
+  .ben-val { font-size: 12px; font-family: 'Space Mono', monospace; font-weight: 700; min-width: 52px; text-align: right; }
+  .ben-track-wrap { width: 60px; height: 4px; background: var(--color-border-tertiary); border-radius: 2px; overflow: hidden; }
+  .ben-track { height: 100%; border-radius: 2px; }
+
+  .risk-row { display: flex; align-items: flex-start; gap: 8px; padding: 6px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .risk-row:last-child { border-bottom: none; }
+  .risk-bar { width: 3px; border-radius: 2px; min-height: 36px; flex-shrink: 0; }
+  .rb-critical { background: #E24B4A; }
+  .rb-high     { background: #BA7517; }
+  .rb-medium   { background: #378ADD; }
+  .risk-prog { font-size: 10px; font-family: 'Space Mono', monospace; color: #534AB7; background: #EEEDFE; padding: 1px 5px; border-radius: 3px; white-space: nowrap; margin-top: 1px; }
+  .risk-desc { font-size: 11px; font-weight: 500; color: var(--color-text-primary); line-height: 1.3; }
+  .risk-action { font-size: 10px; font-family: 'Space Mono', monospace; color: var(--color-text-secondary); margin-top: 2px; }
+
+  .tx-footer { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; border-top: 0.5px solid var(--color-border-tertiary); font-size: 10px; font-family: 'Space Mono', monospace; color: var(--color-text-secondary); }
+  .tx-btn { font-size: 11px; font-family: 'Space Grotesk', sans-serif; padding: 6px 14px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: transparent; color: var(--color-text-primary); cursor: pointer; }
+</style>
+
+<h2 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">MedRetail Group South Africa Enterprise Transformation Command Centre — Q2 FY2025</h2>
+
+<div class="tx">
+
+  <div class="tx-header">
+    <div>
+      <div class="tx-org">MedRetail Group South Africa</div>
+      <div class="tx-title">Enterprise Transformation Command Centre</div>
+      <div class="tx-sub">Portfolio view &nbsp;·&nbsp; Q2 FY2025 &nbsp;·&nbsp; CTO / ExCo Distribution</div>
+    </div>
+    <div class="tx-pills">
+      <div class="tx-pill tp-purple">7 programmes</div>
+      <div class="tx-pill tp-green">2 on track</div>
+      <div class="tx-pill tp-amber">3 at risk</div>
+      <div class="tx-pill tp-red">2 critical</div>
+    </div>
+  </div>
+
+  <div class="tx-body">
+
+    <div class="tx-kpi-row">
+      <div class="tx-kpi">
+        <div class="tx-kpi-label">Portfolio spend</div>
+        <div class="tx-kpi-val v-purple">R487M</div>
+        <div class="tx-kpi-sub d-warn">of R620M approved</div>
+      </div>
+      <div class="tx-kpi">
+        <div class="tx-kpi-label">Avg completion</div>
+        <div class="tx-kpi-val v-blue">54%</div>
+        <div class="tx-kpi-sub d-up">↑ +8pp QoQ</div>
+      </div>
+      <div class="tx-kpi">
+        <div class="tx-kpi-label">Milestones due</div>
+        <div class="tx-kpi-val v-amber">14</div>
+        <div class="tx-kpi-sub d-down">5 overdue</div>
+      </div>
+      <div class="tx-kpi">
+        <div class="tx-kpi-label">Open risks</div>
+        <div class="tx-kpi-val v-red">31</div>
+        <div class="tx-kpi-sub d-down">↑ +4 this month</div>
+      </div>
+      <div class="tx-kpi">
+        <div class="tx-kpi-label">Benefits realised</div>
+        <div class="tx-kpi-val v-green">R61M</div>
+        <div class="tx-kpi-sub d-up">of R310M target</div>
+      </div>
+      <div class="tx-kpi">
+        <div class="tx-kpi-label">FTEs deployed</div>
+        <div class="tx-kpi-val v-teal">214</div>
+        <div class="tx-kpi-sub">internal + SI</div>
+      </div>
+    </div>
+
+    <div class="tx-two">
+
+      <div class="tx-panel">
+        <div class="tx-panel-hd">
+          <div class="tx-panel-title"><i class="ti ti-layers-intersect" aria-hidden="true" style="font-size:13px;margin-right:5px;"></i>Programme portfolio</div>
+          <div class="tx-pill tp-purple" style="font-size:9px;padding:2px 7px;">7 programmes tracked</div>
+        </div>
+
+        <div class="prog-row">
+          <div class="prog-top">
+            <div class="prog-name">ERP modernisation</div>
+            <div class="prog-meta">
+              <div class="prog-pct v-red">38%</div>
+              <div class="prog-status-badge sb-critical">Critical</div>
+            </div>
+          </div>
+          <div class="prog-bar-wrap"><div class="prog-bar" style="width:38%;background:#E24B4A;"></div></div>
+          <div class="prog-detail">
+            <div class="prog-detail-item">Budget: <span>R180M</span></div>
+            <div class="prog-detail-item">Spend: <span>R142M</span></div>
+            <div class="prog-detail-item">Owner: <span>CTO</span></div>
+            <div class="prog-detail-item">Go-live: <span>Q3 2025 AT RISK</span></div>
+          </div>
+        </div>
+
+        <div class="prog-row">
+          <div class="prog-top">
+            <div class="prog-name">Hybrid cloud migration</div>
+            <div class="prog-meta">
+              <div class="prog-pct v-amber">61%</div>
+              <div class="prog-status-badge sb-at-risk">At risk</div>
+            </div>
+          </div>
+          <div class="prog-bar-wrap"><div class="prog-bar" style="width:61%;background:#EF9F27;"></div></div>
+          <div class="prog-detail">
+            <div class="prog-detail-item">Budget: <span>R95M</span></div>
+            <div class="prog-detail-item">Spend: <span>R71M</span></div>
+            <div class="prog-detail-item">Owner: <span>VP Infra</span></div>
+            <div class="prog-detail-item">Target: <span>Q4 2025</span></div>
+          </div>
+        </div>
+
+        <div class="prog-row">
+          <div class="prog-top">
+            <div class="prog-name">AI & analytics platform</div>
+            <div class="prog-meta">
+              <div class="prog-pct v-green">72%</div>
+              <div class="prog-status-badge sb-on-track">On track</div>
+            </div>
+          </div>
+          <div class="prog-bar-wrap"><div class="prog-bar" style="width:72%;background:#1D9E75;"></div></div>
+          <div class="prog-detail">
+            <div class="prog-detail-item">Budget: <span>R68M</span></div>
+            <div class="prog-detail-item">Spend: <span>R54M</span></div>
+            <div class="prog-detail-item">Owner: <span>CDO</span></div>
+            <div class="prog-detail-item">Target: <span>Q2 2025</span></div>
+          </div>
+        </div>
+
+        <div class="prog-row">
+          <div class="prog-top">
+            <div class="prog-name">DevSecOps transformation</div>
+            <div class="prog-meta">
+              <div class="prog-pct v-amber">55%</div>
+              <div class="prog-status-badge sb-at-risk">At risk</div>
+            </div>
+          </div>
+          <div class="prog-bar-wrap"><div class="prog-bar" style="width:55%;background:#EF9F27;"></div></div>
+          <div class="prog-detail">
+            <div class="prog-detail-item">Budget: <span>R42M</span></div>
+            <div class="prog-detail-item">Spend: <span>R28M</span></div>
+            <div class="prog-detail-item">Owner: <span>VP Eng</span></div>
+            <div class="prog-detail-item">Target: <span>Q1 2026</span></div>
+          </div>
+        </div>
+
+        <div class="prog-row">
+          <div class="prog-top">
+            <div class="prog-name">POS network refresh (650 stores)</div>
+            <div class="prog-meta">
+              <div class="prog-pct v-red">29%</div>
+              <div class="prog-status-badge sb-critical">Critical</div>
+            </div>
+          </div>
+          <div class="prog-bar-wrap"><div class="prog-bar" style="width:29%;background:#E24B4A;"></div></div>
+          <div class="prog-detail">
+            <div class="prog-detail-item">Budget: <span>R130M</span></div>
+            <div class="prog-detail-item">Spend: <span>R61M</span></div>
+            <div class="prog-detail-item">Owner: <span>VP Retail</span></div>
+            <div class="prog-detail-item">Target: <span>Q2 2026</span></div>
+          </div>
+        </div>
+
+        <div class="prog-row">
+          <div class="prog-top">
+            <div class="prog-name">eCommerce & loyalty replatform</div>
+            <div class="prog-meta">
+              <div class="prog-pct v-green">84%</div>
+              <div class="prog-status-badge sb-on-track">On track</div>
+            </div>
+          </div>
+          <div class="prog-bar-wrap"><div class="prog-bar" style="width:84%;background:#1D9E75;"></div></div>
+          <div class="prog-detail">
+            <div class="prog-detail-item">Budget: <span>R58M</span></div>
+            <div class="prog-detail-item">Spend: <span>R50M</span></div>
+            <div class="prog-detail-item">Owner: <span>CDO</span></div>
+            <div class="prog-detail-item">Target: <span>Q3 2025</span></div>
+          </div>
+        </div>
+
+        <div class="prog-row">
+          <div class="prog-top">
+            <div class="prog-name">Clinical systems integration</div>
+            <div class="prog-meta">
+              <div class="prog-pct v-amber">47%</div>
+              <div class="prog-status-badge sb-at-risk">At risk</div>
+            </div>
+          </div>
+          <div class="prog-bar-wrap"><div class="prog-bar" style="width:47%;background:#EF9F27;"></div></div>
+          <div class="prog-detail">
+            <div class="prog-detail-item">Budget: <span>R47M</span></div>
+            <div class="prog-detail-item">Spend: <span>R31M</span></div>
+            <div class="prog-detail-item">Owner: <span>CMIO</span></div>
+            <div class="prog-detail-item">Target: <span>Q1 2026</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:12px;">
+
+        <div class="tx-panel">
+          <div class="tx-panel-hd">
+            <div class="tx-panel-title"><i class="ti ti-flag" aria-hidden="true" style="font-size:13px;margin-right:5px;"></i>Key milestones</div>
+            <div class="tx-pill tp-red" style="font-size:9px;padding:2px 7px;">5 overdue</div>
+          </div>
+          <div class="milestone-row">
+            <div class="ms-dot ms-late"></div>
+            <div class="ms-body">
+              <div class="ms-label">ERP: UAT sign-off — Phase 2</div>
+              <div class="ms-meta">Due: Apr 2025 &nbsp;·&nbsp; OVERDUE 6 wks &nbsp;·&nbsp; CTO</div>
+            </div>
+          </div>
+          <div class="milestone-row">
+            <div class="ms-dot ms-late"></div>
+            <div class="ms-body">
+              <div class="ms-label">POS rollout: Gauteng stores 1–120</div>
+              <div class="ms-meta">Due: May 2025 &nbsp;·&nbsp; OVERDUE 3 wks &nbsp;·&nbsp; VP Retail</div>
+            </div>
+          </div>
+          <div class="milestone-row">
+            <div class="ms-dot ms-due"></div>
+            <div class="ms-body">
+              <div class="ms-label">Cloud: Prod workloads wave 3 cut-over</div>
+              <div class="ms-meta">Due: Jun 2025 &nbsp;·&nbsp; ON WATCH &nbsp;·&nbsp; VP Infra</div>
+            </div>
+          </div>
+          <div class="milestone-row">
+            <div class="ms-dot ms-due"></div>
+            <div class="ms-body">
+              <div class="ms-label">AI platform: Rx engine v2 go-live</div>
+              <div class="ms-meta">Due: Jun 2025 &nbsp;·&nbsp; ON TRACK &nbsp;·&nbsp; CDO</div>
+            </div>
+          </div>
+          <div class="milestone-row">
+            <div class="ms-dot ms-done"></div>
+            <div class="ms-body">
+              <div class="ms-label">eCommerce replatform: SIT complete</div>
+              <div class="ms-meta">Completed: May 2025 &nbsp;·&nbsp; ON TIME</div>
+            </div>
+          </div>
+          <div class="milestone-row">
+            <div class="ms-dot ms-done"></div>
+            <div class="ms-body">
+              <div class="ms-label">DevSecOps: SAST pipeline integrated</div>
+              <div class="ms-meta">Completed: Apr 2025 &nbsp;·&nbsp; 2 wks early</div>
+            </div>
+          </div>
+          <div class="milestone-row">
+            <div class="ms-dot ms-future"></div>
+            <div class="ms-body">
+              <div class="ms-label">Clinical: HL7 FHIR integration — 120 facilities</div>
+              <div class="ms-meta">Due: Sep 2025 &nbsp;·&nbsp; PLANNING &nbsp;·&nbsp; CMIO</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tx-panel">
+          <div class="tx-panel-hd">
+            <div class="tx-panel-title"><i class="ti ti-link" aria-hidden="true" style="font-size:13px;margin-right:5px;"></i>Cross-programme dependencies</div>
+          </div>
+          <div class="dep-row">
+            <div class="dep-from">ERP</div>
+            <div class="dep-arrow">→</div>
+            <div class="dep-to">Cloud migration — ERP data layer must migrate first</div>
+            <div class="dep-impact di-critical">BLOCKS</div>
+          </div>
+          <div class="dep-row">
+            <div class="dep-from">AI platform</div>
+            <div class="dep-arrow">→</div>
+            <div class="dep-to">ERP data feeds — real-time pipeline dependency</div>
+            <div class="dep-impact di-high">HIGH</div>
+          </div>
+          <div class="dep-row">
+            <div class="dep-from">POS refresh</div>
+            <div class="dep-arrow">→</div>
+            <div class="dep-to">eCommerce loyalty sync — API contract required</div>
+            <div class="dep-impact di-high">HIGH</div>
+          </div>
+          <div class="dep-row">
+            <div class="dep-from">DevSecOps</div>
+            <div class="dep-arrow">→</div>
+            <div class="dep-to">All programmes — shared CI/CD pipeline</div>
+            <div class="dep-impact di-low">ENABLES</div>
+          </div>
+          <div class="dep-row">
+            <div class="dep-from">Clinical</div>
+            <div class="dep-arrow">→</div>
+            <div class="dep-to">AI platform — patient data for ML model training</div>
+            <div class="dep-impact di-high">HIGH</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="tx-three">
+
+      <div class="tx-panel">
+        <div class="tx-panel-hd">
+          <div class="tx-panel-title"><i class="ti ti-chart-bar" aria-hidden="true" style="font-size:13px;margin-right:5px;"></i>Spend vs budget by programme</div>
+        </div>
+        <div style="position:relative;height:200px;">
+          <canvas id="spendChart" role="img" aria-label="Horizontal bar chart showing spend vs budget for 7 MGSA transformation programmes">ERP 142 of 180, Cloud 71 of 95, AI 54 of 68, DevSecOps 28 of 42, POS 61 of 130, eComm 50 of 58, Clinical 31 of 47 million rand.</canvas>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:10px;font-family:'Space Mono',monospace;color:var(--color-text-secondary);margin-top:4px;">
+          <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:2px;background:#534AB7;"></span>Approved budget</span>
+          <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:2px;background:#1D9E75;"></span>Actual spend</span>
+        </div>
+      </div>
+
+      <div class="tx-panel">
+        <div class="tx-panel-hd">
+          <div class="tx-panel-title"><i class="ti ti-coin" aria-hidden="true" style="font-size:13px;margin-right:5px;"></i>Benefits realisation tracker</div>
+          <div class="tx-pill tp-amber" style="font-size:9px;padding:2px 7px;">R61M of R310M</div>
+        </div>
+        <div class="benefit-row">
+          <div class="ben-label">eComm revenue uplift</div>
+          <div class="ben-track-wrap"><div class="ben-track" style="width:68%;background:#1D9E75;"></div></div>
+          <div class="ben-val v-green">R22M</div>
+        </div>
+        <div class="benefit-row">
+          <div class="ben-label">AI cost avoidance</div>
+          <div class="ben-track-wrap"><div class="ben-track" style="width:42%;background:#1D9E75;"></div></div>
+          <div class="ben-val v-green">R18M</div>
+        </div>
+        <div class="benefit-row">
+          <div class="ben-label">Operational efficiency</div>
+          <div class="ben-track-wrap"><div class="ben-track" style="width:22%;background:#EF9F27;"></div></div>
+          <div class="ben-val v-amber">R11M</div>
+        </div>
+        <div class="benefit-row">
+          <div class="ben-label">Cloud cost reduction</div>
+          <div class="ben-track-wrap"><div class="ben-track" style="width:16%;background:#EF9F27;"></div></div>
+          <div class="ben-val v-amber">R7M</div>
+        </div>
+        <div class="benefit-row">
+          <div class="ben-label">POS uplift (retail)</div>
+          <div class="ben-track-wrap"><div class="ben-track" style="width:6%;background:#E24B4A;"></div></div>
+          <div class="ben-val v-red">R3M</div>
+        </div>
+        <div class="benefit-row">
+          <div class="ben-label">Clinical efficiency</div>
+          <div class="ben-track-wrap"><div class="ben-track" style="width:0%;background:#E24B4A;"></div></div>
+          <div class="ben-val v-red">R0M</div>
+        </div>
+        <div style="margin-top:6px;padding-top:8px;border-top:0.5px solid var(--color-border-tertiary);">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div style="font-size:10px;font-family:'Space Mono',monospace;color:var(--color-text-secondary);">Total FY target</div>
+            <div style="font-size:14px;font-weight:600;color:#534ab7;">R310M</div>
+          </div>
+          <div style="height:6px;background:var(--color-border-tertiary);border-radius:3px;margin-top:5px;overflow:hidden;">
+            <div style="width:20%;height:100%;background:#534AB7;border-radius:3px;"></div>
+          </div>
+          <div style="font-size:10px;font-family:'Space Mono',monospace;color:var(--color-text-secondary);margin-top:3px;">20% realised year-to-date</div>
+        </div>
+      </div>
+
+      <div class="tx-panel">
+        <div class="tx-panel-hd">
+          <div class="tx-panel-title"><i class="ti ti-alert-triangle" aria-hidden="true" style="font-size:13px;margin-right:5px;"></i>Top transformation risks</div>
+          <div class="tx-pill tp-red" style="font-size:9px;padding:2px 7px;">31 open</div>
+        </div>
+        <div class="risk-row">
+          <div class="risk-bar rb-critical"></div>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;">
+              <div class="risk-prog">ERP</div>
+              <div class="prog-status-badge sb-critical" style="font-size:9px;">Critical</div>
+            </div>
+            <div class="risk-desc">Go-live Q3 — resource & scope overrun</div>
+            <div class="risk-action">Action: ExCo decision gate Jun 2025</div>
+          </div>
+        </div>
+        <div class="risk-row">
+          <div class="risk-bar rb-critical"></div>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;">
+              <div class="risk-prog">POS Refresh</div>
+              <div class="prog-status-badge sb-critical" style="font-size:9px;">Critical</div>
+            </div>
+            <div class="risk-desc">Vendor delivery — hardware delays 14 wks</div>
+            <div class="risk-action">Action: Escalate to procurement board</div>
+          </div>
+        </div>
+        <div class="risk-row">
+          <div class="risk-bar rb-high"></div>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;">
+              <div class="risk-prog">Cloud</div>
+              <div class="prog-status-badge sb-at-risk" style="font-size:9px;">High</div>
+            </div>
+            <div class="risk-desc">ERP dependency — wave 3 blocked on data migration</div>
+            <div class="risk-action">Action: Parallel track assessment underway</div>
+          </div>
+        </div>
+        <div class="risk-row">
+          <div class="risk-bar rb-high"></div>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;">
+              <div class="risk-prog">Clinical</div>
+              <div class="prog-status-badge sb-at-risk" style="font-size:9px;">High</div>
+            </div>
+            <div class="risk-desc">POPIA — patient data processing without approved framework</div>
+            <div class="risk-action">Action: Legal review Aug 2025</div>
+          </div>
+        </div>
+        <div class="risk-row">
+          <div class="risk-bar rb-medium"></div>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;">
+              <div class="risk-prog">AI Platform</div>
+              <div class="prog-status-badge sb-planning" style="font-size:9px;">Medium</div>
+            </div>
+            <div class="risk-desc">Model governance — 5 production models ungoverned</div>
+            <div class="risk-action">Action: AI Ethics Panel forming Aug 2025</div>
+          </div>
+        </div>
+        <button class="tx-btn" style="margin-top:4px;" onclick="sendPrompt('Generate a transformation risk escalation brief for the MGSA ExCo covering the ERP and POS programme critical risks')">Draft ExCo risk brief ↗</button>
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="tx-footer">
+    <div style="display:flex;gap:20px;flex-wrap:wrap;">
+      <span>Report: Q2 FY2025</span>
+      <span>PMO: Group Technology Office</span>
+      <span>Next ExCo review: 10 Jun 2025</span>
+      <span>Classification: RESTRICTED</span>
+    </div>
+    <button class="tx-btn" onclick="sendPrompt('What immediate interventions should the MGSA CTO prioritise to recover the ERP modernisation and POS network refresh programmes?')">Ask transformation advisor ↗</button>
+  </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+new Chart(document.getElementById('spendChart'), {
+  type: 'bar',
+  data: {
+    labels: ['ERP', 'Cloud', 'AI Platform', 'DevSecOps', 'POS', 'eComm', 'Clinical'],
+    datasets: [
+      {
+        label: 'Approved budget (R M)',
+        data: [180, 95, 68, 42, 130, 58, 47],
+        backgroundColor: '#CECBF6',
+        borderWidth: 0,
+        borderRadius: 3,
+        borderSkipped: false
+      },
+      {
+        label: 'Actual spend (R M)',
+        data: [142, 71, 54, 28, 61, 50, 31],
+        backgroundColor: '#1D9E75',
+        borderWidth: 0,
+        borderRadius: 3,
+        borderSkipped: false
+      }
+    ]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ' R' + ctx.parsed.x + 'M' } } },
+    scales: {
+      x: {
+        ticks: { font: { size: 10, family: 'Space Mono' }, color: '#888780', callback: v => 'R' + v + 'M' },
+        grid: { color: 'rgba(136,135,128,0.12)' },
+        border: { display: false }
+      },
+      y: {
+        ticks: { font: { size: 10, family: 'Space Mono' }, color: '#888780' },
+        grid: { display: false },
+        border: { display: false }
+      }
+    }
+  }
+});
+</script>
